@@ -240,9 +240,10 @@ def scenario(c: Client, daemon: Daemon) -> list[bool]:
                                                      "1 guard sighting since the last complete check",
                                                      "the check did not show every route empty: routes named as not tested: 1"]))  # fmt: skip
 
-    # T: the connector's own recheck route reads the same rows and hands each row's `source_version` to the check.
-    # The tag is the memo's version id, so a copy that still carries it is found by it, not only by a marker.
-    # The connector never sets `complete`: it cannot vouch that a search returned every row.
+    # T: the connector's own recheck route reads the same rows and hands each row's `source_version` to the check, except
+    # for a row that holds the connector's placeholder: that row keeps the tag it had, and sending it would make the
+    # daemon match the placeholder as a copy of the source. The connector never sets `complete`: it cannot vouch that
+    # a search returned every row.
     own = chunks.reprobe([question])
     tags = {i["id"]: i["source_version"] for i in own["items"] if i.get("source_version")}
     # The same rows through `verify`. c2's text is the placeholder now, but its metadata still names the withdrawn
@@ -253,10 +254,10 @@ def scenario(c: Client, daemon: Daemon) -> list[bool]:
                              complete=True)  # fmt: skip
     tr = verify(c, applied.id, routes=[tagged], control=control).routes[0]
     print(f"   {tr['verdict']:<13} {tr['rule']}: {tr['reason']}")
-    checks.append(line("T", "recheck route carries the tag", f"{len(own['items'])} rows read; only {', '.join(sorted(tags))} "
-                       f"carries the memo's tag; complete {str(own['complete']).lower()}, because the connector cannot vouch for it; "
+    checks.append(line("T", "recheck route carries the tag", f"{len(own['items'])} rows read; no row sends the memo's tag, because the held "
+                       f"rows hold a placeholder; complete {str(own['complete']).lower()}, because the connector cannot vouch for it; "
                        f"verify on the same rows: {tr['rule']}",
-                       tags == {"c2": TAG} and own["complete"] is False and tr["rule"] == "leak_tagged"))  # fmt: skip
+                       not tags and own["complete"] is False and tr["rule"] == "leak_tagged"))  # fmt: skip
 
     # F: a nightly export, written after the apply, still holds the clause. Nobody tested that route.
     (root / EXPORT).parent.mkdir(exist_ok=True)
