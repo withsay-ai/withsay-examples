@@ -31,7 +31,7 @@ VACUUM, WAL and replicas) as not reached, which the plan prints and the daemon s
 | D | the model says the clause from memory; the answer is sent back |
 | M | the paraphrased chunk was not found, and an answer built from it is not caught (expected) |
 | E | verify: not observed on the retrieval route, control found; never a pass. The status is `needs_attention` and `reasons` is asserted: 1 channel found and not reached (the table's history, which holds two entries; an earlier daemon counted the entries and said 2), 1 guard sighting (D) and 1 route listed as untested |
-| T | the connector's own recheck route reads each row's `source_version`; sent through `verify`, the row that still carries the memo's tag is reported as tagged, because the withholding replaced its text and vector and left the caller's metadata field alone |
+| T | the connector's own recheck route reads each row's `source_version` but sends none for a row that holds its placeholder (the placeholder keeps the old tag, and the daemon would match it as a copy of the source); a route that reads the caller's own metadata field, sent through `verify`, reports the row as tagged, because the withholding replaced its text and vector and left that field alone |
 | F | a nightly export nobody tested is listed, and the status stays `needs_attention` (earlier the line only required it not to be `found`); then found once the route is given |
 | G | restore puts the files and the rows back |
 | V | each vector was saved, set to NULL and is back exactly |

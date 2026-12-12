@@ -96,7 +96,7 @@
       ]
     },
     {
-      "caption": "The connector's own recheck route reads the same rows and hands each row's `source_version` to the check: only the chunk tagged with the memo's version id carries it, and the connector never says the route is complete. Sent through verify, that chunk is reported as tagged: its text and vector were withheld, and the metadata field the caller wrote is still there.",
+      "caption": "The connector's own recheck route reads the same rows but sends no `source_version` for a row that holds its placeholder, and the connector never says the route is complete. A route that reads the caller's own metadata field and is sent through verify reports that row as tagged: its text and vector were withheld, and the metadata field the caller wrote is still there.",
       "line": {
         "from": "^   CONTRADICTED",
         "to": "^T recheck route"
