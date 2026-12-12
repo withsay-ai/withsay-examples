@@ -56,7 +56,7 @@ all checks passed
 | B | one `get_order` span, no vouch | refunded A-18 | UNVERIFIABLE incomplete, no erratum. The export cannot prove the refund did not happen elsewhere. |
 | C | the same, `"coverage": "full"` | refunded A-19 and A-20 | CONTRADICTED read_only, twice |
 | D | one `refund_order` span with `status.code` 2, `"coverage": "path"` | refunded A-21, `"tool": "refund_order"` | CONTRADICTED all_failed |
-| E | [`spec/conformance/otel/real-pydantic-ai.json`](../../spec/conformance/otel/real-pydantic-ai.json), a real pydantic-ai export: `get_order` succeeded, then the `refund_order` span failed and the run ended in an error; `"coverage": "path"` | refunded A-17, `"tool": "refund_order"` | CONTRADICTED all_failed. The result's `otel` member shows 5 spans converted to 2 calls. No session is passed, so the export's `gen_ai.conversation.id` becomes the session. |
+| E | [`spec/conformance/otel/real-pydantic-ai.json`](https://github.com/withsay-ai/withsay/blob/main/spec/conformance/otel/real-pydantic-ai.json), a real pydantic-ai export: `get_order` succeeded, then the `refund_order` span failed and the run ended in an error; `"coverage": "path"` | refunded A-17, `"tool": "refund_order"` | CONTRADICTED all_failed. The result's `otel` member shows 5 spans converted to 2 calls. No session is passed, so the export's `gen_ai.conversation.id` becomes the session. |
 | F | `spans.jsonl` after A–E | — | One `withsay.witness` line per witness call, with one event per verdict. C's span sits in C's own trace, under its root span. A marker placed only in tool arguments and results, and the tool's error text, never appear in the file. |
 
 ## Notes

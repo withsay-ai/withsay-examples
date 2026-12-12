@@ -1,5 +1,17 @@
 # withsay examples
 
+Run these examples inside the [Withsay workspace](https://github.com/withsay-ai/withsay). The clients and CLI come from the parent checkout. For a first offline example, use Rust 1.95 or newer and Git.
+
+```sh
+git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
+cd withsay
+cargo build --locked -p withsay-cli
+export WITHSAY_BIN="$PWD/target/debug/withsay"
+(cd examples/cli && sh run.sh)
+```
+
+To test a change from this repository, follow the [workspace instructions](https://github.com/withsay-ai/withsay/blob/main/REPOSITORIES.md).
+
 Each directory runs on its own with one command. Each one starts its own withsay daemon (or none, for `cli` and
 `mcp`) in a temporary directory with a temporary `HOME`, runs the scenarios below and checks them, and exits
 non-zero if a check fails. By default nothing uses the network, an API key or a real model: the model is scripted.

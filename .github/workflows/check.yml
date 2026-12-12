@@ -1,0 +1,40 @@
+name: Workspace checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: withsay-ai/withsay
+          ref: main
+          path: workspace
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Test this revision in the core workspace
+        run: |
+          mv workspace/examples "$RUNNER_TEMP/pinned-examples"
+          mv candidate workspace/examples
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - working-directory: workspace
+        run: |
+          node docs/site/scripts/check-recordings.mjs
+          cargo build --locked -p withsay-cli
+          export WITHSAY_BIN="$PWD/target/debug/withsay"
+          cd examples/cli
+          sh run.sh

@@ -37,7 +37,7 @@ agent is told at the start of its next session. `withsay verify` checks every si
 contradicts a value only when the report clearly states a different value for the same thing and never states the
 claimed one. It never contradicts anything approximate ("about 10%"), hedged ("may reach") or negated; those come
 back UNVERIFIABLE. It does not count table rows, match paraphrases, or contradict a quote (a quote it cannot find is
-UNVERIFIABLE). The rules are in [frameworks.md §16](../../docs/design/frameworks.md).
+UNVERIFIABLE). The rules are in [frameworks.md §16](https://github.com/withsay-ai/withsay-docs/blob/main/design/frameworks.md).
 
 ## Run
 
