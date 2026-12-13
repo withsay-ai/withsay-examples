@@ -5,3 +5,5 @@ dist/
 __pycache__/
 *.egg-info/
 .withsay/
+CLAUDE.local.md
+.claude/settings.local.json
