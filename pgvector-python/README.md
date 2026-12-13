@@ -67,8 +67,9 @@ The only SQL the connector sends, built from allow-listed (`[A-Za-z_][A-Za-z0-9_
 identifiers and `%s` parameters:
 
 ```sql
-SELECT "id", "text", "meta" FROM T [WHERE "k" = %s AND … AND "id" > %s] ORDER BY "id" LIMIT %s
-UPDATE T SET "text" = %s, "meta" = %s WHERE "id" = %s AND "text" = %s [AND "k" = %s …]
+SELECT "id", "text", "meta", "meta" IS NULL FROM T [WHERE "k" = %s AND … AND "id" > %s] ORDER BY "id" LIMIT %s
+UPDATE T SET "text" = %s, "meta" = %s WHERE "id" = %s AND "text" = %s
+    AND CAST("meta" AS jsonb) = CAST(%s AS jsonb) [AND "k" = %s …]
 INSERT INTO T ("c1", …) VALUES (%s, …)
 ```
 
