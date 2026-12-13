@@ -38,3 +38,75 @@ jobs:
           export WITHSAY_BIN="$PWD/target/debug/withsay"
           cd examples/cli
           sh run.sh
+
+  changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: list
+        run: |
+          names="$(sh .github/scripts/changed.sh origin/main)"
+          echo "list=$(printf '%s' "$names" | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
+  example:
+    name: example (${{ matrix.example }})
+    needs: changed
+    if: needs.changed.outputs.list != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        example: ${{ fromJSON(needs.changed.outputs.list) }}
+    steps:
+      - shell: bash
+        run: echo "WITHSAY_HOME=$RUNNER_TEMP/withsay-home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: withsay-ai/withsay
+          ref: main
+          path: workspace
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Test this revision in the core workspace
+        run: |
+          mv workspace/examples "$RUNNER_TEMP/pinned-examples"
+          mv candidate workspace/examples
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: workspace
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@v5
+      - name: Build withsay
+        working-directory: workspace
+        run: |
+          echo "Core commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          cargo build --locked -p withsay-cli
+          echo "WITHSAY_BIN=$PWD/target/debug/withsay" >> "$GITHUB_ENV"
+      # TypeScript examples install the client from clients/typescript, which ships dist/.
+      - name: Build the TypeScript client
+        if: endsWith(matrix.example, '-typescript')
+        working-directory: workspace/clients/typescript
+        run: npm ci && npm run build
+      # Each example is offline and self-checking: a non-zero exit is a failed scenario.
+      - name: Run
+        working-directory: workspace/examples/${{ matrix.example }}
+        shell: bash
+        run: |
+          if [ -f run.sh ]; then sh run.sh
+          elif [ -f package.json ]; then npm ci && npm start
+          else uv run --locked main.py; fi
