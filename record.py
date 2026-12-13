@@ -5,6 +5,7 @@
     python3 examples/record.py --check [--only ID]   run them, compare with the committed files, exit 1 on drift
     python3 examples/record.py --manifest            the examples, the CI matrix, the stories and index.json agree
     python3 examples/record.py --dump ID             run one example, print numbered lines and receipts (for stories)
+    python3 examples/record.py --self-test           check the user-name scrub rule (no binary needed)
 
 Needs a built binary (WITHSAY_BIN, else target/debug/withsay), uv and node where an example uses them, and the
 TypeScript client built (`npm ci && npm run build` in clients/typescript).
@@ -253,14 +254,14 @@ class Run:
 # ---- scrubbing: what may be stored ------------------------------------------------------------------------------
 
 
-def scrubber(roots: list[str]) -> Any:
+def scrubber(roots: list[str], user: str | None = None) -> Any:
     reps: list[tuple[str, str]] = []
     for r in roots:
         for v in {r, os.path.realpath(r), r.removeprefix("/private")}:
             reps.append((v, "<root>"))
     reps.sort(key=lambda p: -len(p[0]))
     tmp = re.compile(r"(?:/private)?/(?:var/folders|tmp|var/tmp)/[^\s'\"<>)\]]+")
-    user = getpass.getuser()
+    user = user or getpass.getuser()
 
     def scrub(s: str) -> str:
         for a, b in reps:
@@ -272,7 +273,8 @@ def scrubber(roots: list[str]) -> Any:
     def problem(s: str) -> str | None:
         if m := re.search(r"(?<![\w<])/(?:Users|home|root|private|var|tmp|opt)/[\w.-]+", s):
             return f"absolute path {m.group(0)!r}"
-        if re.search(rf"\b{re.escape(user)}\b", s):
+        # A whole token only: the user `agent` must not match inside `claude-agent-sdk`.
+        if re.search(rf"(?<![\w-]){re.escape(user)}(?![\w-])", s):
             return "the user name"
         if (m := re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", s)) and not m.group(0).endswith(
             ("@example.invalid", "@example.com")
@@ -281,6 +283,16 @@ def scrubber(roots: list[str]) -> Any:
         return None
 
     return scrub, problem
+
+
+def self_test() -> int:
+    for user in ("agent", "user", "test"):
+        problem = scrubber([], user)[1]
+        assert problem(f"claude-{user}-sdk {user}-id x-{user} my_{user} {user}s") is None, user
+        assert problem(f"wrote /Users/{user}/x"), user
+        assert problem(f"owner: {user}.") == "the user name", user
+    print("self-test ok")
+    return 0
 
 
 # ---- ledgers ----------------------------------------------------------------------------------------------------
@@ -936,11 +948,14 @@ def main() -> int:
     g.add_argument("--check", action="store_true")
     g.add_argument("--manifest", action="store_true")
     g.add_argument("--dump", metavar="ID")
+    g.add_argument("--self-test", action="store_true")
     ap.add_argument("--only", action="append", metavar="ID", help="one example (repeatable)")
     ap.add_argument("--bin", help="the real withsay binary (default $WITHSAY_BIN, else target/debug/withsay)")
     ap.add_argument("--ci", default=str(CI_YML), help="the CI workflow --manifest reads")
     a = ap.parse_args()
     try:
+        if a.self_test:
+            return self_test()
         if a.manifest:
             return manifest(Path(a.ci).resolve())
         binary = real_binary(a.bin)
