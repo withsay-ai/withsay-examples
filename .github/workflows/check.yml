@@ -110,3 +110,16 @@ jobs:
           if [ -f run.sh ]; then sh run.sh
           elif [ -f package.json ]; then npm ci && npm start
           else uv run --locked main.py; fi
+
+  # The one check branch protection asks for. The example matrix is skipped when no example changed.
+  ok:
+    name: examples-ok
+    if: always()
+    needs: [check, changed, example]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || [ "$r" = skipped ]; done
