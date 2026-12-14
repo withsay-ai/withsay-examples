@@ -167,7 +167,7 @@ def normalise(text: str) -> str:
 def real_binary(arg: str | None) -> Path:
     b = Path(arg or os.environ.get("WITHSAY_BIN") or REPO / "target" / "debug" / "withsay")
     if not b.is_file():
-        raise Fail(f"no withsay binary at {b}; build it (cargo build -p withsay-cli) or set WITHSAY_BIN")
+        raise Fail(f"no withsay binary at {b}; build it (cargo build --bin withsay) or set WITHSAY_BIN")
     return b.resolve()
 
 

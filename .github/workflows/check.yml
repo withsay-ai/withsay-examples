@@ -34,7 +34,7 @@ jobs:
       - working-directory: workspace
         run: |
           node docs/site/scripts/check-recordings.mjs
-          cargo build --locked -p withsay-cli
+          cargo build --locked --bin withsay
           export WITHSAY_BIN="$PWD/target/debug/withsay"
           cd examples/cli
           sh run.sh
@@ -95,7 +95,7 @@ jobs:
         working-directory: workspace
         run: |
           echo "Core commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          cargo build --locked -p withsay-cli
+          cargo build --locked --bin withsay
           echo "WITHSAY_BIN=$PWD/target/debug/withsay" >> "$GITHUB_ENV"
       # TypeScript examples install the client from clients/typescript, which ships dist/.
       - name: Build the TypeScript client

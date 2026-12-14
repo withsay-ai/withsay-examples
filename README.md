@@ -5,7 +5,7 @@ Run these examples inside the [Withsay workspace](https://github.com/withsay-ai/
 ```sh
 git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
 cd withsay
-cargo build --locked -p withsay-cli
+cargo build --locked --bin withsay
 export WITHSAY_BIN="$PWD/target/debug/withsay"
 (cd examples/cli && sh run.sh)
 ```

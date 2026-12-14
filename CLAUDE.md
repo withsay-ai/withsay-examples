@@ -9,7 +9,7 @@ run there. Core's CLAUDE.md has the safety rules and the cross-repo flow.
 From the workspace root:
 
 ```sh
-cargo build -p withsay-cli
+cargo build --bin withsay
 export WITHSAY_BIN="$PWD/target/debug/withsay"
 (cd clients/typescript && npm ci && npm run build)   # only for -typescript examples
 cd examples/<name>
