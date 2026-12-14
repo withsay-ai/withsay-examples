@@ -4,7 +4,7 @@ requires-python = ">=3.11"
 
 [[package]]
 name = "withsay"
-version = "0.4.0"
+version = "0.1.1"
 source = { editable = "../../clients/python" }
 
 [package.metadata]
