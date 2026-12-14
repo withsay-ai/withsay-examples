@@ -580,13 +580,17 @@ def evidence(r: Root, branch: Root, w1: str, tmp: Path) -> list[bool]:
 
     snaps = {k: a.snap() for k, a in r.agents.items()}
     dry = U.restore(r.c, w1, dry_run=True)
-    would = ", ".join(f"{x['channel']} {x['state']}" for x in dry.acted)
+    actions = dry.raw["actions"]  # `acted` leaves out what would stay withheld
+    would = ", ".join(f"{x['channel']} {x['state']}" for x in actions)
     show(f"restore dry run of {w1}: {would}")
 
     def t() -> str:
         assert snaps == {k: a.snap() for k, a in r.agents.items()}, "a dry run changed a channel"
-        assert [x["state"] for x in dry.acted] == ["would_restore"] * 3, dry.raw
-        return f"the dry run of {w1} reports 3 of 3 actions restorable; no channel changed (hashes equal)"
+        # Round 2 holds the same subject. A daemon with restore_coverage will not put back text that hold still covers.
+        held = "restore_coverage" in r.c.capabilities()
+        assert [x["state"] for x in actions] == ["would_stay_withheld" if held else "would_restore"] * 3, dry.raw
+        what = "3 of 3 actions stay withheld by the second hold" if held else "3 of 3 actions restorable"
+        return f"the dry run of {w1} reports {what}; no channel changed (hashes equal)"
 
     return [*checks, line("T", "reversible", t)]
 

@@ -175,7 +175,7 @@ the two schedule texts in `main.py` and repeat.
 | Q | `withsay verify` exits 0 on both roots and on a copy of the main ledger with the public key. |
 | R | A bundle for the source version holds four uses and the checks; `--check-bundle` exits 0 with and without `--key`. |
 | S | One changed byte in a copy of the bundle: `--check-bundle` exits 4. |
-| T | A dry run of restore reports three of three actions restorable and changes no channel. |
+| T | A dry run of restore changes no channel. It reports the three actions restorable, or, on a daemon that checks overlapping holds (from the next release), still withheld by the second hold. |
 | U | The scripted model hashes the same at the start and the end. |
 | V | No listed word appears in any string this file authors. |
 

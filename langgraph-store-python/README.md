@@ -20,6 +20,12 @@ in that text. That is an exact or near-exact match, so a paraphrase is not caugh
 erratum, so they are never struck. A strike is not a ledger receipt: the trail is the four `withsay_*` keys left in
 the value.
 
+**This example assumes a single writer.** `BaseStore` has no conditional write, and the connector here is built
+without `compare_and_set`, so `strike` and `undo` read an item with `get` and then write it with `put`. A write that
+lands between the two is overwritten. Run them only while nothing else writes the namespace. If something else can,
+pass `compare_and_set`, a conditional write against your own database, and set `require_conditional=True` so that the
+connector writes nothing without it. A writer that bypasses your `compare_and_set` is still not excluded.
+
 ## Run
 
 ```sh
